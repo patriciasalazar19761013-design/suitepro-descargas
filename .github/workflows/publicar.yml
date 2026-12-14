@@ -1,0 +1,23 @@
+name: Publicar instaladores
+on:
+  push:
+    branches: [main]
+    paths: ["instaladores/**", ".github/workflows/publicar.yml"]
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar huellas SHA-256
+        run: cd instaladores && sha256sum -c SHA256SUMS
+      - name: Crear o actualizar la publicación «instaladores»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view instaladores >/dev/null 2>&1 || \
+            gh release create instaladores --title "Instaladores Suite Pro" \
+              --notes "Instaladores de Windows de Suite Pro (Éléments Bioquantum Inc.). Huellas SHA-256 en SHA256SUMS y en https://bioquantumelements.com/descargas/manifiesto.json"
+          gh release upload instaladores instaladores/*.exe instaladores/SHA256SUMS --clobber
