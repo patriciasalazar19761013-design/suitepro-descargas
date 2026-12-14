@@ -21,3 +21,7 @@ jobs:
             gh release create instaladores --title "Instaladores Suite Pro" \
               --notes "Instaladores de Windows de Suite Pro (Éléments Bioquantum Inc.). Huellas SHA-256 en SHA256SUMS y en https://bioquantumelements.com/descargas/manifiesto.json"
           gh release upload instaladores instaladores/*.exe instaladores/SHA256SUMS --clobber
+          # Borrar de la publicación los instaladores que ya no están en la carpeta (versiones viejas)
+          for nombre in $(gh release view instaladores --json assets --jq '.assets[].name'); do
+            [ "$nombre" = "SHA256SUMS" ] || [ -f "instaladores/$nombre" ] || gh release delete-asset instaladores "$nombre" --yes
+          done
